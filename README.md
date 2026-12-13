@@ -95,7 +95,7 @@ cd jenkins
 copy .env.example .env        # then edit .env and set your own JENKINS_ADMIN_PASSWORD
 docker compose up -d --build controller
 ```
-Wait about a minute, then open http://localhost:8080 and log in with the admin ID and password from `.env`.
+Wait about a minute, then open http://localhost:8081 and log in with the admin ID and password from `.env`.
 Jenkins is configured automatically from `controller/casc/jenkins.yaml` (Configuration as Code):
 
 - built-in node: **0 executors**

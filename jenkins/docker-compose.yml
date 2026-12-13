@@ -12,7 +12,7 @@ services:
     hostname: fa23-bse-019-jenkins-controller
     restart: unless-stopped
     ports:
-      - "8080:8080"          # Jenkins web UI  -> http://localhost:8080
+      - "8081:8080"          # Jenkins web UI  -> http://localhost:8081 (8080 is used by another Jenkins on this PC)
     environment:
       JAVA_OPTS: "-Djenkins.install.runSetupWizard=false -Xmx1024m"
       CASC_JENKINS_CONFIG: /var/jenkins_home/casc_configs/jenkins.yaml

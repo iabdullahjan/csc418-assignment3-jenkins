@@ -9,7 +9,7 @@ foreach ($l in $lines) { if ($l -match '^\s*([^#=]+?)\s*=(.*)$') { $vars[$matche
 
 $pair = "$($vars['JENKINS_ADMIN_ID']):$($vars['JENKINS_ADMIN_PASSWORD'])"
 $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($pair))
-$url  = 'http://localhost:8080/computer/fa23-bse-019-linux/jenkins-agent.jnlp'
+$url  = 'http://localhost:8081/computer/fa23-bse-019-linux/jenkins-agent.jnlp'
 $resp = Invoke-WebRequest -UseBasicParsing -Uri $url -Headers @{ Authorization = "Basic $auth" }
 $xml  = [xml]$resp.Content
 $secret = @($xml.jnlp.'application-desc'.argument)[0]

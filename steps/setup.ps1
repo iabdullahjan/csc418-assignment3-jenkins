@@ -24,7 +24,8 @@ if (-not (Test-Path '.venv\Scripts\python.exe')) { python -m venv .venv }
 Save-Shot '01-local-tests-pass'
 
 Title 'Start the local report receiver (new window, port 5001)'
-Start-Process -FilePath (Join-Path $ProjectDir 'start-receiver.bat') -WorkingDirectory $ProjectDir
+if (Get-NetTCPConnection -LocalPort 5001 -State Listen -ErrorAction SilentlyContinue) { Write-Host 'Receiver is already running on port 5001.' }
+else { Start-Process -FilePath (Join-Path $ProjectDir 'start-receiver.bat') -WorkingDirectory $ProjectDir }
 Start-Sleep 5
 
 Title 'Create the GitHub repository and push (Task 2)'
@@ -40,7 +41,7 @@ if (-not (Test-Path '.git')) {
     git init -b main
     git config user.name 'iabdullahjan'
     git config user.email 'aj294078@gmail.com'
-    git add app.py templates tests pytest.ini requirements.txt .gitattributes .gitignore start-portal.bat
+    git add app.py templates tests pytest.ini requirements.txt .gitattributes .gitignore
     git commit -m "Add Assignment Submission Portal and tests from the Lab Midterm"
     git add ci receiver start-receiver.bat
     git commit -m "Add JSON report script and Flask report receiver on port 5001"
@@ -51,6 +52,7 @@ if (-not (Test-Path '.git')) {
     git add -A
     git commit -m "Add README and helper scripts"
 }
+if (git status --porcelain) { git add -A; git commit -m "Run the Jenkins Controller UI on host port 8081" }
 git remote get-url origin 2>$null
 if ($LASTEXITCODE -ne 0) {
     gh repo create $repo --public --description "DevOps Assignment 3 (CSC418) - Jenkins CI for the Assignment Submission Portal - FA23-BSE-019" --source . --remote origin --push
@@ -75,7 +77,7 @@ docker compose up -d --build controller
 Write-Host 'Waiting for Jenkins to start (can take 1-3 minutes)...'
 $ok = $false
 for ($i = 0; $i -lt 60; $i++) {
-    try { $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:8080/login' -TimeoutSec 5; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch {}
+    try { $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:8081/login' -TimeoutSec 5; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch {}
     Start-Sleep 5
 }
 if (-not $ok) { Write-Host 'Jenkins did not answer. Last log lines:' -ForegroundColor Red; docker logs --tail 60 fa23-bse-019-jenkins-controller }
