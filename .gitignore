@@ -13,12 +13,8 @@ received-reports/
 
 # Jenkins secrets (admin password and agent secret)
 jenkins/.env
-jenkins/admin-password.txt
 
-# Evidence screenshots and personal files
-evidence/
+# Personal files
 *.docx
 ~$*
 .claude/
-steps/logs/
-_run/

@@ -62,11 +62,9 @@ Resource limits: Controller **1.5 CPU / 1536 MB**, Agent **1 CPU / 1024 MB**.
 ## Quick start (Windows)
 
 1. Start **Docker Desktop**.
-2. Double-click **`RUN-ME-1-setup.bat`** – runs the tests, starts the receiver, pushes to GitHub, starts the Jenkins Controller and Agent.
-3. Demo scripts: **`DEMO-push-defect.bat`** (breaks the URL check and pushes), **`DEMO-push-fix.bat`** (restores it and pushes), **`DEMO-stop-agent.bat`** / **`DEMO-start-agent.bat`** (queue demo).
-4. After the builds, double-click **`RUN-ME-2-evidence.bat`** – prints `docker ps`, volumes, network, limits, the agent workspace, build history and `docker stats`, and saves screenshots in `evidence\`.
-
-The sections below explain each part step by step.
+2. Start the report receiver: double-click **`start-receiver.bat`** (section 2).
+3. Start Jenkins: `docker compose up -d --build` in the `jenkins` folder (section 3).
+4. Push a commit to GitHub; Jenkins builds it within a minute.
 
 ## 1. Run the portal and the tests on your own PC (Task 1)
 
@@ -137,5 +135,5 @@ docker start fa23-bse-019-jenkins-agent      # agent reconnects → queued build
 ## 6. Passing / failing / fixed demonstration
 
 1. Push the working code → build **SUCCESS**, receiver gets a **PASSED** report.
-2. Introduce a defect in `validate()` in `app.py` (the URL check is turned off) and push (`DEMO-push-defect.bat`) → the invalid-URL tests fail → build **FAILURE**, receiver still gets a **FAILED** report.
-3. Restore the URL check and push (`DEMO-push-fix.bat`) → build **SUCCESS** again and an updated **PASSED** report.
+2. Introduce a defect in `validate()` in `app.py` (the URL check is turned off) and push → the invalid-URL tests fail → build **FAILURE**, receiver still gets a **FAILED** report.
+3. Restore the URL check and push → build **SUCCESS** again and an updated **PASSED** report.
