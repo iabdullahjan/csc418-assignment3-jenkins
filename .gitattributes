@@ -1,0 +1,8 @@
+# Windows batch files need CRLF line endings
+*.bat text eol=crlf
+# Shell-style files used inside Linux containers need LF
+Jenkinsfile text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf

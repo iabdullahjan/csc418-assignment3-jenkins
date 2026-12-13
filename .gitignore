@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Data and reports created while running (not source code)
+submissions.json
+results.xml
+test-report.json
+pytest-output.txt
+environment.txt
+received-reports/
+
+# Jenkins secrets (admin password and agent secret)
+jenkins/.env
+jenkins/admin-password.txt
+
+# Evidence screenshots and personal files
+evidence/
+*.docx
+~$*
+.claude/
+steps/logs/
+_run/
