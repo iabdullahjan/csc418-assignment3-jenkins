@@ -35,7 +35,7 @@ def validate(form):
     for key, label in FIELDS:
         if not form[key]:
             errors.append(f"{label} is required")
-    if form["url"] and not is_valid_url(form["url"]):
+    if False:  # DEFECT: URL check turned off
         errors.append("Submission URL is not valid")
     return errors
 
