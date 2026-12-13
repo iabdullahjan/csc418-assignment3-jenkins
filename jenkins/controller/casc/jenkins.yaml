@@ -1,0 +1,61 @@
+# Jenkins Configuration as Code (JCasC) for FA23-BSE-019
+# Jenkins reads this file every time the controller starts.
+jenkins:
+  systemMessage: "FA23-BSE-019 Jenkins Controller (Mian Abdullah Jan). Built-in node has 0 executors - all builds run on agent fa23-bse-019-linux."
+  numExecutors: 0            # Controller (built-in node) does NOT run builds
+  mode: EXCLUSIVE
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: "fa23-bse-019-linux"
+        nodeDescription: "Jenkins Agent container fa23-bse-019-jenkins-agent (Docker)"
+        labelString: "fa23-bse-019-linux linux"
+        numExecutors: 1
+        mode: EXCLUSIVE
+        remoteFS: "/home/jenkins/agent"
+        launcher:
+          inbound:
+            workDirSettings:
+              disabled: false
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+        retentionStrategy: "always"
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+
+jobs:
+  - script: |
+      pipelineJob('fa23-bse-019-assignment-pipeline') {
+        description('CI pipeline for the Assignment Submission Portal - FA23-BSE-019. Runs on the agent fa23-bse-019-linux. Triggered by SCM polling of GitHub.')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM {
+                scmpoll_spec('* * * * *')
+              }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }

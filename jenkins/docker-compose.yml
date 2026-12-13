@@ -1,0 +1,61 @@
+# Jenkins Controller + Agent for FA23-BSE-019 (Mian Abdullah Jan)
+# Start:  docker compose up -d --build        (run inside this "jenkins" folder)
+# Stop :  docker compose down                  (volumes keep all data)
+
+name: fa23-bse-019-jenkins
+
+services:
+  controller:
+    build: ./controller
+    image: fa23-bse-019/jenkins-controller:latest
+    container_name: fa23-bse-019-jenkins-controller
+    hostname: fa23-bse-019-jenkins-controller
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # Jenkins web UI  -> http://localhost:8080
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false -Xmx1024m"
+      CASC_JENKINS_CONFIG: /var/jenkins_home/casc_configs/jenkins.yaml
+      JENKINS_ADMIN_ID: ${JENKINS_ADMIN_ID}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD}
+      REPO_URL: ${REPO_URL}
+    volumes:
+      - jenkins-home:/var/jenkins_home                       # jobs, config, build history, artifacts
+      - ./controller/casc:/var/jenkins_home/casc_configs:ro  # Configuration as Code file
+    cpus: 1.5                # CPU limit
+    mem_limit: 1536m         # memory limit
+    networks:
+      - jenkins-net
+
+  agent:
+    build: ./agent
+    image: fa23-bse-019/jenkins-agent:latest
+    container_name: fa23-bse-019-jenkins-agent
+    hostname: fa23-bse-019-jenkins-agent
+    restart: unless-stopped
+    depends_on:
+      - controller
+    environment:
+      JENKINS_URL: http://fa23-bse-019-jenkins-controller:8080
+      JENKINS_AGENT_NAME: fa23-bse-019-linux
+      JENKINS_SECRET: ${AGENT_SECRET}
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+      JENKINS_WEB_SOCKET: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the agent reach the receiver on my PC
+    volumes:
+      - agent-workspace:/home/jenkins/agent   # separate workspace volume for the agent
+    cpus: 1.0                # CPU limit
+    mem_limit: 1024m         # memory limit
+    networks:
+      - jenkins-net
+
+volumes:
+  jenkins-home:
+    name: fa23-bse-019-jenkins-home
+  agent-workspace:
+    name: fa23-bse-019-agent-workspace
+
+networks:
+  jenkins-net:
+    name: fa23-bse-019-jenkins-network
