@@ -9,7 +9,7 @@ switch ($action) {
   'defect' {
     Title 'Introduce a defect in the URL validation and push (Task 6)'
     (Get-Content app.py -Raw).Replace($good, $bad) | Set-Content app.py -NoNewline
-    git diff
+    git --no-pager diff
     git commit -am "Demo: introduce defect - URL check turned off"
     git push
     git log --oneline -3
@@ -18,7 +18,7 @@ switch ($action) {
   'fix' {
     Title 'Fix the defect and push (Task 6)'
     (Get-Content app.py -Raw).Replace($bad, $good) | Set-Content app.py -NoNewline
-    git diff
+    git --no-pager diff
     git commit -am "Demo: fix defect - restore URL check"
     git push
     git log --oneline -3

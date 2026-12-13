@@ -76,8 +76,8 @@ pipeline {
                     sh '''
                         rm -f results.xml
                         . .venv/bin/activate
-                        python -m pytest -v --junitxml=results.xml > pytest-output.txt 2>&1
-                        status=$?
+                        status=0
+                        python -m pytest -v --junitxml=results.xml > pytest-output.txt 2>&1 || status=$?
                         cat pytest-output.txt
                         exit $status
                     '''
